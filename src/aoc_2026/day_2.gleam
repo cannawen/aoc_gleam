@@ -1,5 +1,7 @@
+import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
+import gleam/option.{None, Some}
 import gleam/string
 
 pub fn char_to_int(char: String) -> Int {
@@ -38,5 +40,22 @@ pub fn pt_1(input: List(Int)) {
 }
 
 pub fn pt_2(input: List(Int)) {
-  todo as "part 2 not implemented"
+  frequencies(input)
+  |> dict.to_list
+  |> list.sort(fn(a, b) { int.compare(a.0, b.0) })
+  |> list.map(fn(pair) { pair.1 })
+  |> list.fold(0, int.add)
+  |> int.multiply(6)
+  |> int.add(5 + 4 + 3 + 2 + 1)
+}
+
+pub fn frequencies(input: List(Int)) -> Dict(Int, Int) {
+  list.fold(input, dict.new(), fn(counts, n) {
+    dict.upsert(counts, n, fn(existing) {
+      case existing {
+        Some(count) -> count + 1
+        None -> 1
+      }
+    })
+  })
 }
