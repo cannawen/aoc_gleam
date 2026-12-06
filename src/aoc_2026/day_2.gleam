@@ -1,4 +1,3 @@
-import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/string
@@ -20,6 +19,7 @@ fn forward_distance(from: Int, to: Int) -> Int {
     Ok(0) -> 6
     Ok(dist) -> dist
     Error(_) -> 0
+    // Only happens if size == 0
   }
 }
 
