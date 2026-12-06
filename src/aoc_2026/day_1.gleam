@@ -33,5 +33,11 @@ pub fn frequencies(input: List(Int)) -> Dict(Int, Int) {
 }
 
 pub fn pt_2(input: List(Int)) -> Int {
-  list.length(input)
+    input
+  |> frequencies
+  |> dict.to_list
+  |> list.sort(fn(a, b) { int.compare(a.1, b.1) })
+  |> list.take(3)
+  |> list.map(fn(pair) {pair.0})
+  |> list.fold(1, int.multiply)
 }
