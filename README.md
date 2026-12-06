@@ -1,7 +1,6 @@
 # aoc
 
-[![Package Version](https://img.shields.io/hexpm/v/aoc)](https://hex.pm/packages/aoc)
-[![Hex Docs](https://img.shields.io/badge/hex-docs-ffaff3)](https://aoc.hexdocs.pm/)
+https://gladvent.hexdocs.pm/0.1.0/
 
 https://learnxinyminutes.com/gleam/
 
