@@ -2,6 +2,7 @@ import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
 import gleam/option.{None, Some}
+import gleam/set.{type Set}
 import gleam/string
 
 pub fn parse(input: String) -> List(List(String)) {
@@ -11,11 +12,11 @@ pub fn parse(input: String) -> List(List(String)) {
   |> list.map(string.to_graphemes)
 }
 
-pub fn get_coords(grid: List(List(String))) -> List(#(Int, Int)) {
-  list.index_fold(grid, [], fn(acc, row, r) {
+pub fn get_coords(grid: List(List(String))) -> Set(#(Int, Int)) {
+  list.index_fold(grid, set.new(), fn(acc, row, r) {
     list.index_fold(row, acc, fn(acc, cell, c) {
       case cell {
-        "#" -> [#(r, c), ..acc]
+        "#" -> set.insert(acc, #(r, c))
         _ -> acc
       }
     })
@@ -35,15 +36,15 @@ pub fn is_square(corners: List(#(Int, Int))) -> Bool {
 
 pub fn is_squareable(
   corners: List(#(Int, Int)),
-  coords: List(#(Int, Int)),
+  coords: Set(#(Int, Int)),
 ) -> Bool {
   case corners {
     [p1, p2] -> {
       p1.0 != p2.0
       && p1.1 != p2.1
       && p1.0 - p2.0 == p1.1 - p2.1
-      && list.contains(coords, #(p1.0, p2.1))
-      && list.contains(coords, #(p2.0, p1.1))
+      && set.contains(coords, #(p1.0, p2.1))
+      && set.contains(coords, #(p2.0, p1.1))
     }
     _ -> False
   }
@@ -53,6 +54,7 @@ pub fn pt_1(input: List(List(String))) {
   let coords = get_coords(input)
 
   coords
+  |> set.to_list
   |> list.combinations(2)
   |> list.filter(fn(combo) { is_squareable(combo, coords) })
   |> list.count(is_square)
