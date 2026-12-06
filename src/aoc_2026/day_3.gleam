@@ -22,8 +22,22 @@ pub fn hash_coords(grid: List(List(String))) -> List(#(Int, Int)) {
   })
 }
 
+pub fn is_square(corners: List(#(Int, Int))) -> Bool {
+  let xs = list.map(corners, fn(coord) { coord.0 }) |> list.unique
+  let ys = list.map(corners, fn(coord) { coord.1 }) |> list.unique
+  case xs, ys {
+    [x1, x2], [y1, y2] -> {
+      int.absolute_value(x2 - x1) == int.absolute_value(y2 - y1)
+    }
+    _, _ -> False
+  }
+}
+
 pub fn pt_1(input: List(List(String))) {
   hash_coords(input)
+  |> list.combinations(4)
+  // |> list.filter(is_square)
+  |> list.count(is_square)
 }
 
 pub fn pt_2(input: List(List(String))) {
