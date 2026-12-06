@@ -23,17 +23,6 @@ pub fn get_coords(grid: List(List(String))) -> Set(#(Int, Int)) {
   })
 }
 
-pub fn is_square(corners: List(#(Int, Int))) -> Bool {
-  let xs = list.map(corners, fn(coord) { coord.0 }) |> list.unique
-  let ys = list.map(corners, fn(coord) { coord.1 }) |> list.unique
-  case xs, ys {
-    [x1, x2], [y1, y2] -> {
-      int.absolute_value(x2 - x1) == int.absolute_value(y2 - y1)
-    }
-    _, _ -> False
-  }
-}
-
 pub fn is_squareable(
   corners: List(#(Int, Int)),
   coords: Set(#(Int, Int)),
@@ -57,7 +46,7 @@ pub fn pt_1(input: List(List(String))) {
   |> set.to_list
   |> list.combinations(2)
   |> list.filter(fn(combo) { is_squareable(combo, coords) })
-  |> list.count(is_square)
+  |> list.length
 }
 
 pub fn pt_2(input: List(List(String))) {
