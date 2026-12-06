@@ -11,7 +11,7 @@ pub fn parse(input: String) -> List(List(String)) {
   |> list.map(string.to_graphemes)
 }
 
-pub fn hash_coords(grid: List(List(String))) -> List(#(Int, Int)) {
+pub fn get_coords(grid: List(List(String))) -> List(#(Int, Int)) {
   list.index_fold(grid, [], fn(acc, row, r) {
     list.index_fold(row, acc, fn(acc, cell, c) {
       case cell {
@@ -33,10 +33,28 @@ pub fn is_square(corners: List(#(Int, Int))) -> Bool {
   }
 }
 
+pub fn is_squareable(
+  corners: List(#(Int, Int)),
+  coords: List(#(Int, Int)),
+) -> Bool {
+  case corners {
+    [p1, p2] -> {
+      p1.0 != p2.0
+      && p1.1 != p2.1
+      && p1.0 - p2.0 == p1.1 - p2.1
+      && list.contains(coords, #(p1.0, p2.1))
+      && list.contains(coords, #(p2.0, p1.1))
+    }
+    _ -> False
+  }
+}
+
 pub fn pt_1(input: List(List(String))) {
-  hash_coords(input)
-  |> list.combinations(4)
-  // |> list.filter(is_square)
+  let coords = get_coords(input)
+
+  coords
+  |> list.combinations(2)
+  |> list.filter(fn(combo) { is_squareable(combo, coords) })
   |> list.count(is_square)
 }
 
