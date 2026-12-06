@@ -43,10 +43,10 @@ pub fn pt_2(input: List(Int)) {
   frequencies(input)
   |> dict.to_list
   |> list.sort(fn(a, b) { int.compare(a.0, b.0) })
-  |> list.map(fn(pair) { pair.1 })
+  |> list.map(fn(pair) { pair.1 - 1 })
   |> list.fold(0, int.add)
   |> int.multiply(6)
-  |> int.add(5 + 4 + 3 + 2 + 1)
+  |> int.add(5 * 5)
 }
 
 pub fn frequencies(input: List(Int)) -> Dict(Int, Int) {
