@@ -49,6 +49,36 @@ pub fn pt_1(input: List(List(String))) {
   |> list.length
 }
 
+pub fn is_degenerate_squareable(
+  corners: List(#(Int, Int)),
+  coords: Set(#(Int, Int)),
+) -> Bool {
+  case corners {
+    [p1, p2] -> {
+      let x_diff = p2.0 - p1.0
+      let y_diff = p2.1 - p1.1
+
+      set.contains(coords, #(p1.0 + y_diff, p1.1 - x_diff))
+      && set.contains(coords, #(p2.0 + y_diff, p2.1 - x_diff))
+    }
+    _ -> False
+  }
+}
+
 pub fn pt_2(input: List(List(String))) {
-  todo as "part 2 not implemented"
+  let coords = get_coords(input)
+
+  coords
+  |> set.to_list
+  |> list.combinations(2)
+  |> list.map(fn(pairs) { list.sort(pairs, fn(a, b) { int.compare(a.0, b.0) }) })
+  |> list.filter(fn(pairs) {
+    case pairs {
+      [p1, p2] -> p1.1 < p2.1 && p1.0 != p2.0 && p1.1 != p2.1
+      _ -> False
+    }
+  })
+  |> list.filter(fn(combo) { is_degenerate_squareable(combo, coords) })
+  |> list.length
+  |> int.add(pt_1(input))
 }
