@@ -186,15 +186,43 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
   let top_right_corner = list.first(remaining_corners) |> result.unwrap(0)
   let bottom_left_corner = list.last(remaining_corners) |> result.unwrap(0)
 
-  let grid = dict.new() |> dict.insert(top_left_corner, #(0, 0))
+  let grid0 = dict.new() |> dict.insert(top_left_corner, #(0, 0))
 
-  shortest_path(
-    graph,
-    [[top_left_corner]],
-    top_right_corner,
-    set.from_list(middle_n_by_n),
-  )
-  |> construct_grid(dict.new() |> dict.insert(top_left_corner, #(0, 0)), #(0, 1))
+  let grid_top =
+    shortest_path(
+      graph,
+      [[top_left_corner]],
+      top_right_corner,
+      set.from_list(middle_n_by_n),
+    )
+    |> add_to_grid(grid0, #(0, 1))
+
+  let grid_right =
+    shortest_path(
+      graph,
+      [[top_right_corner]],
+      bottom_right_corner,
+      set.from_list(middle_n_by_n),
+    )
+    |> add_to_grid(grid_top, #(1, 0))
+
+  let grid_bottom =
+    shortest_path(
+      graph,
+      [[bottom_right_corner]],
+      bottom_left_corner,
+      set.from_list(middle_n_by_n),
+    )
+    |> add_to_grid(grid_right, #(0, -1))
+
+  let grid_left =
+    shortest_path(
+      graph,
+      [[bottom_left_corner]],
+      top_left_corner,
+      set.from_list(middle_n_by_n),
+    )
+    |> add_to_grid(grid_bottom, #(-1, 0))
 }
 
 pub fn add(a: #(Int, Int), b: #(Int, Int)) {
@@ -202,7 +230,7 @@ pub fn add(a: #(Int, Int), b: #(Int, Int)) {
 }
 
 // assuming list.first(path) is a known coordinate in grid
-pub fn construct_grid(
+pub fn add_to_grid(
   path: List(Int),
   grid: Dict(Int, #(Int, Int)),
   delta: #(Int, Int),
