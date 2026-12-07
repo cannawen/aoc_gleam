@@ -126,6 +126,24 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
   })
 }
 
+// pub fn filter_graph(
+//   graph: Dict(Int, Set(Int)),
+//   remove: List(Int),
+// ) -> Dict(Int, Set(Int)) {
+//   list.fold(remove, graph, fn(memo, light) {
+//     let connections = dict.get(memo, light) |> result.unwrap(set.new())
+
+//     let new_graph = dict.delete(memo, light)
+
+//     connections
+//     |> set.to_list
+//     |> list.reduce(new_graph, fn(memo, connection_light) {
+//       dict.get(new_graph, connection_light)
+//     })
+
+//   })
+// }
+
 pub fn reconstruct_grid(
   frontiers: List(#(Int, Int, Int)),
   graph: Dict(Int, Set(Int)),
@@ -137,12 +155,32 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, Set(Int))) {
   let corners_4 = find_connected_lights(connections, 2)
   let sides_4_n = find_connected_lights(connections, 3)
   let middle_n_by_n = find_connected_lights(connections, 4)
+}
 
-  list.map(corners_4, fn(corner) {
-    dict.get(graph, corner)
-    |> result.unwrap(set.new())
-    |> set.to_list
-  })
+pub fn shortest_path(
+  graph: Dict(Int, Set(Int)),
+  to_visit: List(Int),
+  goal: Int,
+  visited: List(Int),
+) {
+  case to_visit {
+    [] -> []
+    [next_visit, ..rest] -> {
+      use <- bool.guard(when: next_visit == goal, return: visited)
+      use <- bool.lazy_guard(
+        when: list.contains(visited, next_visit),
+        return: fn() { shortest_path(graph, rest, goal, visited) },
+      )
+
+      let visited = list.append(visited, [next_visit])
+      let new_destinations =
+        dict.get(graph, next_visit)
+        |> result.unwrap(set.new())
+        |> set.to_list
+
+      shortest_path(graph, list.append(rest, new_destinations), goal, visited)
+    }
+  }
 }
 
 pub fn pt_2(input: List(List(Int))) {
