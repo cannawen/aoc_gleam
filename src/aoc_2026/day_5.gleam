@@ -5,6 +5,7 @@ import gleam/option.{type Option, None, Some}
 import gleam/order.{type Order}
 import gleam/regexp.{Match}
 import gleam/result
+import gleam/set.{type Set}
 import gleam/string
 
 pub fn parse(input: String) -> List(Operation) {
@@ -113,10 +114,31 @@ pub fn pt_1(input: List(Operation)) {
   |> list.map(fn(operations) { list.fold(operations, "0", apply) })
   |> list.unique
   |> list.map(fn(ans) { int.parse(ans) |> result.unwrap(0) })
-  |> list.sort(int.compare)
+  // |> list.sort(int.compare)
   |> list.fold(0, int.add)
 }
 
+pub fn press_button(
+  display: String,
+  buttons: List(Operation),
+  prev_displays: Set(String),
+) {
+  case set.contains(prev_displays, display) || string.length(display) > 4 {
+    True -> prev_displays
+    False -> {
+      let seen_displays = set.insert(prev_displays, display)
+      let next_displays =
+        list.map(buttons, fn(button) { apply(display, button) })
+      list.fold(next_displays, seen_displays, fn(memo, new_display) {
+        press_button(new_display, buttons, memo)
+      })
+    }
+  }
+}
+
 pub fn pt_2(input: List(Operation)) {
-  input
+  press_button("0", input, set.new())
+  |> set.to_list
+  |> list.map(fn(ans) { int.parse(ans) |> result.unwrap(0) })
+  |> list.fold(0, int.add)
 }
