@@ -83,7 +83,7 @@ pub fn oct(display: String) -> String {
 }
 
 pub fn bksp(display: String) -> String {
-  case string.drop_start(display, 1) {
+  case string.drop_end(display, 1) {
     "" -> "0"
     x -> x
   }
@@ -115,7 +115,7 @@ pub fn pt_1(input: String) {
   |> list.unique
   |> list.map(fn(ans) { int.parse(ans) |> result.unwrap(0) })
   |> list.sort(int.compare)
-  // |> list.fold(0, int.add)
+  |> list.fold(0, int.add)
 }
 
 pub fn pt_2(input: String) {
