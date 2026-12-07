@@ -7,7 +7,7 @@ import gleam/regexp.{Match}
 import gleam/result
 import gleam/string
 
-pub fn parse1(input: String) {
+pub fn parse(input: String) -> List(Operation) {
   input
   |> string.trim
   |> string.replace("[", "")
@@ -107,9 +107,8 @@ pub fn sequences_of_length(items: List(a), length: Int) -> List(List(a)) {
   }
 }
 
-pub fn pt_1(input: String) {
+pub fn pt_1(input: List(Operation)) {
   input
-  |> parse1
   |> permutations_up_to_3
   |> list.map(fn(operations) { list.fold(operations, "0", apply) })
   |> list.unique
@@ -118,6 +117,6 @@ pub fn pt_1(input: String) {
   |> list.fold(0, int.add)
 }
 
-pub fn pt_2(input: String) {
-  todo as "part 2 not implemented"
+pub fn pt_2(input: List(Operation)) {
+  input
 }
