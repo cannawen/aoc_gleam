@@ -185,9 +185,29 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
 
   let top_right_corner = list.first(remaining_corners) |> result.unwrap(0)
   let bottom_left_corner = list.last(remaining_corners) |> result.unwrap(0)
-  // let grid = dict.new() |> dict.insert(#(0, 0), first_corner)
 
-  // dict.get(graph, first_corner)
+  let grid = dict.new() |> dict.insert(top_left_corner, #(0, 0))
+
+  shortest_path(
+    graph,
+    [[top_left_corner]],
+    top_right_corner,
+    set.from_list(middle_n_by_n),
+  )
+  |> construct_grid(#(0, 0), #(0, 1))
+}
+
+pub fn add(a: #(Int, Int), b: #(Int, Int)) {
+  #(a.0 + b.0, a.1 + b.1)
+}
+
+pub fn construct_grid(path: List(Int), coord: #(Int, Int), delta: #(Int, Int)) {
+  list.fold(path, #(coord, dict.new()), fn(memo, node) {
+    let #(last_coord, grid) = memo
+    let new_coord = add(last_coord, delta)
+
+    #(new_coord, dict.insert(grid, node, last_coord))
+  }).1
 }
 
 pub fn shortest_path(
