@@ -51,7 +51,10 @@ pub fn apply(display: String, op: Operation) -> String {
 }
 
 pub fn append(display: String, value: String) -> String {
-  string.append(display, value)
+  case display {
+    "0" -> value
+    _ -> string.append(display, value)
+  }
 }
 
 pub fn multiply(display: String, value: String) -> String {
@@ -108,6 +111,11 @@ pub fn pt_1(input: String) {
   input
   |> parse1
   |> permutations_up_to_3
+  |> list.map(fn(operations) { list.fold(operations, "0", apply) })
+  |> list.unique
+  |> list.map(fn(ans) { int.parse(ans) |> result.unwrap(0) })
+  |> list.sort(int.compare)
+  // |> list.fold(0, int.add)
 }
 
 pub fn pt_2(input: String) {
