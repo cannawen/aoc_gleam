@@ -194,15 +194,24 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
     top_right_corner,
     set.from_list(middle_n_by_n),
   )
-  |> construct_grid(#(0, 0), #(0, 1))
+  |> construct_grid(dict.new() |> dict.insert(top_left_corner, #(0, 0)), #(0, 1))
 }
 
 pub fn add(a: #(Int, Int), b: #(Int, Int)) {
   #(a.0 + b.0, a.1 + b.1)
 }
 
-pub fn construct_grid(path: List(Int), coord: #(Int, Int), delta: #(Int, Int)) {
-  list.fold(path, #(coord, dict.new()), fn(memo, node) {
+// assuming list.first(path) is a known coordinate in grid
+pub fn construct_grid(
+  path: List(Int),
+  grid: Dict(Int, #(Int, Int)),
+  delta: #(Int, Int),
+) {
+  let coord =
+    dict.get(grid, list.first(path) |> result.unwrap(0))
+    |> result.unwrap(#(0, 0))
+
+  list.fold(path, #(coord, grid), fn(memo, node) {
     let #(last_coord, grid) = memo
     let new_coord = add(last_coord, delta)
 
