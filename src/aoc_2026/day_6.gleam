@@ -44,71 +44,70 @@ pub fn frequencies(input: List(Int)) -> Dict(Int, Int) {
   })
 }
 
-pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
-  list.fold(connections, dict.new(), fn(memo, connection) {
-    let start = list.first(connection) |> result.unwrap(0)
-    let end = list.last(connection) |> result.unwrap(0)
+// pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
+//   list.fold(connections, dict.new(), fn(memo, connection) {
+//     let start = list.first(connection) |> result.unwrap(0)
+//     let end = list.last(connection) |> result.unwrap(0)
 
-    memo
-    |> dict.upsert(start, fn(existing) {
-      case existing {
-        None -> set.new() |> set.insert(end)
-        Some(prev) -> set.insert(prev, end)
-      }
-    })
-    |> dict.upsert(end, fn(existing) {
-      case existing {
-        None -> set.new() |> set.insert(start)
-        Some(prev) -> set.insert(prev, start)
-      }
-    })
-  })
-}
+//     memo
+//     |> dict.upsert(start, fn(existing) {
+//       case existing {
+//         None -> set.new() |> set.insert(end)
+//         Some(prev) -> set.insert(prev, end)
+//       }
+//     })
+//     |> dict.upsert(end, fn(existing) {
+//       case existing {
+//         None -> set.new() |> set.insert(start)
+//         Some(prev) -> set.insert(prev, start)
+//       }
+//     })
+//   })
+// }
 
-pub fn shortest_path(
-  graph: Dict(Int, Set(Int)),
-  to_visit: List(Int),
-  goal: Int,
-  visited: List(Int),
-) {
-  case to_visit {
-    [] -> []
-    [next_visit, ..rest] -> {
-      use <- bool.guard(when: next_visit == goal, return: visited)
-      use <- bool.lazy_guard(
-        when: list.contains(visited, next_visit),
-        return: fn() { shortest_path(graph, rest, goal, visited) },
-      )
+// pub fn shortest_path(
+//   graph: Dict(Int, Set(Int)),
+//   to_visit: List(Int),
+//   goal: Int,
+//   visited: List(Int),
+// ) {
+//   case to_visit {
+//     [] -> []
+//     [next_visit, ..rest] -> {
+//       use <- bool.guard(when: next_visit == goal, return: visited)
+//       use <- bool.lazy_guard(
+//         when: list.contains(visited, next_visit),
+//         return: fn() { shortest_path(graph, rest, goal, visited) },
+//       )
 
-      let visited = list.append(visited, [next_visit])
-      let new_destinations =
-        dict.get(graph, next_visit)
-        |> result.unwrap(set.new())
-        |> set.to_list
+//       let visited = list.append(visited, [next_visit])
+//       let new_destinations =
+//         dict.get(graph, next_visit)
+//         |> result.unwrap(set.new())
+//         |> set.to_list
 
-      shortest_path(graph, list.append(rest, new_destinations), goal, visited)
-    }
-  }
-}
+//       shortest_path(graph, list.append(rest, new_destinations), goal, visited)
+//     }
+//   }
+// }
 
 pub fn pt_1(connections: List(List(Int))) {
-  let corners =
+  let fully_connected_lights =
     connections
     |> list.flatten
     |> frequencies
-    |> dict.filter(fn(_, value) { value == 2 })
+    |> dict.filter(fn(_, value) { value == 4 })
     |> dict.keys
+  // let first_corner = list.first(corners) |> result.unwrap(0)
 
-  let first_corner = list.first(corners) |> result.unwrap(0)
+  // let graph = create_graph(connections)
 
-  let graph = create_graph(connections)
-
-  let paths_to_first_corner =
-    list.rest(corners)
-    |> result.unwrap([])
-    |> list.map(fn(subsequent_corner) {
-      shortest_path(graph, [first_corner], subsequent_corner, list.new())
-    })
+  // let paths_to_first_corner =
+  //   list.rest(corners)
+  //   |> result.unwrap([])
+  //   |> list.map(fn(subsequent_corner) {
+  //     shortest_path(graph, [first_corner], subsequent_corner, list.new())
+  //   })
 }
 
 pub fn pt_2(input: List(List(Int))) {
