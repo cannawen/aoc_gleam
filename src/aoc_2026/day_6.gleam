@@ -66,11 +66,32 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
 
 pub fn shortest_path(
   graph: Dict(Int, Set(Int)),
-  from: Int,
-  to: Int,
-  visited: Set(Int),
+  to_visit: List(Int),
+  goal: Int,
+  visited: List(Int),
 ) {
-  todo
+  let next_visit = list.first(to_visit) |> result.unwrap(0)
+  case next_visit == goal {
+    True -> visited
+    False ->
+      case list.contains(visited, next_visit) {
+        True -> []
+        False -> {
+          let visited = list.append(visited, [next_visit])
+          let new_destinations =
+            dict.get(graph, next_visit)
+            |> result.unwrap(set.new())
+            |> set.to_list
+
+          shortest_path(
+            graph,
+            list.append(to_visit, new_destinations),
+            goal,
+            visited,
+          )
+        }
+      }
+  }
 }
 
 pub fn pt_1(connections: List(List(Int))) {
@@ -89,7 +110,7 @@ pub fn pt_1(connections: List(List(Int))) {
     list.rest(corners)
     |> result.unwrap([])
     |> list.map(fn(subsequent_corner) {
-      shortest_path(graph, first_corner, subsequent_corner, set.new())
+      shortest_path(graph, [first_corner], subsequent_corner, list.new())
     })
 }
 
