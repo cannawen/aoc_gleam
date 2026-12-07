@@ -64,6 +64,15 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
   })
 }
 
+pub fn shortest_path(
+  graph: Dict(Int, Set(Int)),
+  from: Int,
+  to: Int,
+  visited: Set(Int),
+) {
+  todo
+}
+
 pub fn pt_1(connections: List(List(Int))) {
   let corners =
     connections
@@ -71,6 +80,17 @@ pub fn pt_1(connections: List(List(Int))) {
     |> frequencies
     |> dict.filter(fn(_, value) { value == 2 })
     |> dict.keys
+
+  let first_corner = list.first(corners) |> result.unwrap(0)
+
+  let graph = create_graph(connections)
+
+  let paths_to_first_corner =
+    list.rest(corners)
+    |> result.unwrap([])
+    |> list.map(fn(subsequent_corner) {
+      shortest_path(graph, first_corner, subsequent_corner, set.new())
+    })
 }
 
 pub fn pt_2(input: List(List(Int))) {
