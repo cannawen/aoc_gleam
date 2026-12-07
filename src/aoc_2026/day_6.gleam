@@ -68,45 +68,54 @@ pub fn pt_1(connections: List(List(Int))) {
   get_middle(connections)
 }
 
+pub fn find_connected_lights(
+  connections: List(List(Int)),
+  count: Int,
+) -> List(Int) {
+  connections
+  |> list.flatten
+  |> frequencies
+  |> dict.filter(fn(_, value) { value == count })
+  |> dict.keys
+}
+
+pub fn filter_lights(
+  connections: List(List(Int)),
+  valid_lights: List(Int),
+) -> List(List(Int)) {
+  list.filter(connections, keeping: fn(connection) {
+    let light1 = list.first(connection) |> result.unwrap(0)
+    let light2 = list.last(connection) |> result.unwrap(0)
+    list.contains(valid_lights, light1) && list.contains(valid_lights, light2)
+  })
+}
+
 pub fn find_layer(
   connections: List(List(Int)),
   light: Int,
   layers_peeled: Int,
 ) -> Int {
-  let middle =
-    connections
-    |> list.flatten
-    |> frequencies
-    |> dict.filter(fn(_, value) { value == 4 })
-    |> dict.keys
+  let middle = find_connected_lights(connections, 4)
   case list.contains(middle, light) {
     False -> layers_peeled
     _ ->
-      find_layer(
-        list.filter(connections, keeping: fn(connection) {
-          let light1 = list.first(connection) |> result.unwrap(0)
-          let light2 = list.last(connection) |> result.unwrap(0)
-          list.contains(middle, light1) && list.contains(middle, light2)
-        }),
-        light,
-        layers_peeled + 1,
-      )
+      find_layer(filter_lights(connections, middle), light, layers_peeled + 1)
+  }
+}
+
+pub fn reconstruct_grid(connections: List(List(Int))) {
+  let lights = #(
+    find_connected_lights(connections, 2),
+    find_connected_lights(connections, 3),
+    find_connected_lights(connections, 4),
+  )
+  case list.length(lights.2) == 1 {
+    True -> [lights.2]
+    False -> reconstruct_grid(filter_lights(connections, lights.2))
   }
 }
 
 pub fn pt_2(input: List(List(Int))) {
-  find_layer(input, 1330, 0)
-  // 20
-
-  find_layer(input, 1, 0)
-  // 4
-
-  find_layer(input, 2, 0)
-  // 7
-
-  find_layer(input, 3, 0)
-  // 4
-
-  find_layer(input, 2026, 0)
-  // 12
+  input
+  |> reconstruct_grid
 }
