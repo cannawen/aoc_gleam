@@ -66,6 +66,8 @@ pub fn get_middle(connections: List(List(Int))) -> List(Int) {
 
 pub fn pt_1(connections: List(List(Int))) {
   get_middle(connections)
+  |> list.first
+  |> result.unwrap(0)
 }
 
 pub fn find_connected_lights(
@@ -103,19 +105,35 @@ pub fn find_layer(
   }
 }
 
-pub fn reconstruct_grid(connections: List(List(Int))) {
-  let lights = #(
-    find_connected_lights(connections, 2),
-    find_connected_lights(connections, 3),
-    find_connected_lights(connections, 4),
-  )
-  case list.length(lights.2) == 1 {
-    True -> [lights.2]
-    False -> reconstruct_grid(filter_lights(connections, lights.2))
-  }
+pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
+  list.fold(connections, dict.new(), fn(memo, connection) {
+    let start = list.first(connection) |> result.unwrap(0)
+    let end = list.last(connection) |> result.unwrap(0)
+
+    memo
+    |> dict.upsert(start, fn(existing) {
+      case existing {
+        None -> set.new() |> set.insert(end)
+        Some(prev) -> set.insert(prev, end)
+      }
+    })
+    |> dict.upsert(end, fn(existing) {
+      case existing {
+        None -> set.new() |> set.insert(start)
+        Some(prev) -> set.insert(prev, start)
+      }
+    })
+  })
+}
+
+pub fn reconstruct_grid(
+  frontiers: List(#(Int, Int, Int)),
+  graph: Dict(Int, Set(Int)),
+) {
+  list.map(frontiers, fn(frontier) { dict.get(graph, frontier.2) })
 }
 
 pub fn pt_2(input: List(List(Int))) {
-  input
-  |> reconstruct_grid
+  [#(0, 0, pt_1(input))]
+  |> reconstruct_grid(create_graph(input))
 }
