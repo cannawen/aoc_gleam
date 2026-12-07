@@ -133,7 +133,21 @@ pub fn reconstruct_grid(
   list.map(frontiers, fn(frontier) { dict.get(graph, frontier.2) })
 }
 
+pub fn peel(connections: List(List(Int)), graph: Dict(Int, Set(Int))) {
+  let corners_4 = find_connected_lights(connections, 2)
+  let sides_4_n = find_connected_lights(connections, 3)
+  let middle_n_by_n = find_connected_lights(connections, 4)
+
+  list.map(corners_4, fn(corner) {
+    dict.get(graph, corner)
+    |> result.unwrap(set.new())
+    |> set.to_list
+  })
+}
+
 pub fn pt_2(input: List(List(Int))) {
+  let graph = create_graph(input)
+
   [#(0, 0, pt_1(input))]
-  |> reconstruct_grid(create_graph(input))
+  |> reconstruct_grid(graph)
 }
