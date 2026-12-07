@@ -155,30 +155,53 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, Set(Int))) {
   let corners_4 = find_connected_lights(connections, 2)
   let sides_4_n = find_connected_lights(connections, 3)
   let middle_n_by_n = find_connected_lights(connections, 4)
+
+  let first_corner = list.first(corners_4) |> result.unwrap(0)
+
+  let paths_to_first_corner =
+    list.rest(corners_4)
+    |> result.unwrap([])
+    |> list.map(fn(subsequent_corner) {
+      shortest_path(
+        graph,
+        [[first_corner]],
+        subsequent_corner,
+        set.from_list(middle_n_by_n),
+      )
+    })
 }
 
 pub fn shortest_path(
   graph: Dict(Int, Set(Int)),
-  to_visit: List(Int),
+  queue: List(List(Int)),
   goal: Int,
-  visited: List(Int),
+  seen: Set(Int),
 ) {
-  case to_visit {
+  case queue {
     [] -> []
-    [next_visit, ..rest] -> {
-      use <- bool.guard(when: next_visit == goal, return: visited)
-      use <- bool.lazy_guard(
-        when: list.contains(visited, next_visit),
-        return: fn() { shortest_path(graph, rest, goal, visited) },
-      )
+    [path, ..rest] -> {
+      case path {
+        [] -> shortest_path(graph, rest, goal, seen)
+        [currently_at, ..] -> {
+          use <- bool.guard(
+            when: currently_at == goal,
+            return: list.reverse(path),
+          )
+          use <- bool.lazy_guard(
+            when: set.contains(seen, currently_at),
+            return: fn() { shortest_path(graph, rest, goal, seen) },
+          )
+          let seen = set.insert(seen, currently_at)
+          let next_paths =
+            dict.get(graph, currently_at)
+            |> result.unwrap(set.new())
+            |> set.to_list
+            |> list.filter(fn(dest) { !set.contains(seen, dest) })
+            |> list.map(fn(dest) { [dest, ..path] })
 
-      let visited = list.append(visited, [next_visit])
-      let new_destinations =
-        dict.get(graph, next_visit)
-        |> result.unwrap(set.new())
-        |> set.to_list
-
-      shortest_path(graph, list.append(rest, new_destinations), goal, visited)
+          shortest_path(graph, list.append(rest, next_paths), goal, seen)
+        }
+      }
     }
   }
 }
@@ -186,6 +209,7 @@ pub fn shortest_path(
 pub fn pt_2(input: List(List(Int))) {
   let graph = create_graph(input)
 
-  [#(0, 0, pt_1(input))]
-  |> reconstruct_grid(graph)
+  // [#(0, 0, pt_1(input))]
+  // |> reconstruct_grid(graph)
+  peel(input, graph)
 }
