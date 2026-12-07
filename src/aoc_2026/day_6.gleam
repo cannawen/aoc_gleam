@@ -105,7 +105,7 @@ pub fn find_layer(
   }
 }
 
-pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
+pub fn create_graph(connections: List(List(Int))) -> Dict(Int, List(Int)) {
   list.fold(connections, dict.new(), fn(memo, connection) {
     let start = list.first(connection) |> result.unwrap(0)
     let end = list.last(connection) |> result.unwrap(0)
@@ -113,14 +113,14 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, Set(Int)) {
     memo
     |> dict.upsert(start, fn(existing) {
       case existing {
-        None -> set.new() |> set.insert(end)
-        Some(prev) -> set.insert(prev, end)
+        None -> [end]
+        Some(prev) -> list.append(prev, [end])
       }
     })
     |> dict.upsert(end, fn(existing) {
       case existing {
-        None -> set.new() |> set.insert(start)
-        Some(prev) -> set.insert(prev, start)
+        None -> [start]
+        Some(prev) -> list.append(prev, [start])
       }
     })
   })
@@ -151,28 +151,47 @@ pub fn reconstruct_grid(
   list.map(frontiers, fn(frontier) { dict.get(graph, frontier.2) })
 }
 
-pub fn peel(connections: List(List(Int)), graph: Dict(Int, Set(Int))) {
+pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
   let corners_4 = find_connected_lights(connections, 2)
   let sides_4_n = find_connected_lights(connections, 3)
   let middle_n_by_n = find_connected_lights(connections, 4)
 
-  let first_corner = list.first(corners_4) |> result.unwrap(0)
+  let top_left_corner = list.first(corners_4) |> result.unwrap(0)
 
-  let paths_to_first_corner =
+  let paths_to_top_left =
     list.rest(corners_4)
     |> result.unwrap([])
     |> list.map(fn(subsequent_corner) {
       shortest_path(
         graph,
-        [[first_corner]],
+        [[top_left_corner]],
         subsequent_corner,
         set.from_list(middle_n_by_n),
       )
     })
+    |> list.sort(fn(a, b) { int.compare(list.length(b), list.length(a)) })
+
+  let bottom_right_corner =
+    paths_to_top_left
+    |> list.first
+    |> result.unwrap([])
+    |> list.last
+    |> result.unwrap(0)
+
+  let remaining_corners =
+    list.filter(corners_4, fn(corner) {
+      corner != bottom_right_corner && corner != top_left_corner
+    })
+
+  let top_right_corner = list.first(remaining_corners) |> result.unwrap(0)
+  let bottom_left_corner = list.last(remaining_corners) |> result.unwrap(0)
+  // let grid = dict.new() |> dict.insert(#(0, 0), first_corner)
+
+  // dict.get(graph, first_corner)
 }
 
 pub fn shortest_path(
-  graph: Dict(Int, Set(Int)),
+  graph: Dict(Int, List(Int)),
   queue: List(List(Int)),
   goal: Int,
   seen: Set(Int),
@@ -194,8 +213,7 @@ pub fn shortest_path(
           let seen = set.insert(seen, currently_at)
           let next_paths =
             dict.get(graph, currently_at)
-            |> result.unwrap(set.new())
-            |> set.to_list
+            |> result.unwrap([])
             |> list.filter(fn(dest) { !set.contains(seen, dest) })
             |> list.map(fn(dest) { [dest, ..path] })
 
@@ -209,6 +227,7 @@ pub fn shortest_path(
 pub fn pt_2(input: List(List(Int))) {
   let graph = create_graph(input)
 
+  let layers = find_layer(input, pt_1(input), 0)
   // [#(0, 0, pt_1(input))]
   // |> reconstruct_grid(graph)
   peel(input, graph)
