@@ -16,6 +16,40 @@ pub fn parse1(input: String) {
   |> string.split(" ")
 }
 
+pub type Operation {
+  Append(value: String)
+  Multiply(value: String)
+  Divide(value: String)
+  Replace(each: String, with: String)
+  Oct
+  Bksp
+}
+
+pub fn parse_operation(token: String) -> Operation {
+  case token {
+    "*" <> rest -> Multiply(rest)
+    "/" <> rest -> Divide(rest)
+    "oct" -> Oct
+    "bksp" -> Bksp
+    _ ->
+      case string.split(token, "->") {
+        [each, with] -> Replace(each, with)
+        _ -> Append(token)
+      }
+  }
+}
+
+pub fn apply(display: String, op: Operation) -> String {
+  case op {
+    Append(value) -> append(display, value)
+    Multiply(value) -> multiply(display, value)
+    Divide(value) -> divide(display, value)
+    Replace(each, with) -> replace(display, each, with)
+    Oct -> oct(display)
+    Bksp -> bksp(display)
+  }
+}
+
 pub fn append(display: String, value: String) -> String {
   string.append(display, value)
 }
@@ -34,6 +68,10 @@ pub fn divide(display: String, value: String) -> String {
   )
 }
 
+pub fn replace(display: String, each: String, with: String) -> String {
+  string.replace(display, each: each, with: with)
+}
+
 pub fn oct(display: String) -> String {
   display
   |> int.parse
@@ -46,15 +84,6 @@ pub fn bksp(display: String) -> String {
     "" -> "0"
     x -> x
   }
-}
-
-pub fn replace(display: String, value: String) -> String {
-  let values = string.split(value, "->")
-  string.replace(
-    display,
-    each: list.first(values) |> result.unwrap(""),
-    with: list.last(values) |> result.unwrap(""),
-  )
 }
 
 pub fn pt_1(input: String) {
