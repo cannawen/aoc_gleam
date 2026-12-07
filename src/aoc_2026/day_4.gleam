@@ -18,12 +18,20 @@ pub fn matches(a: BarcodeColor, b: BarcodeColor) -> Bool {
   }
 }
 
-pub fn parse(input: String) -> List(List(BarcodeColor)) {
+pub fn parse1(input: String) -> List(List(BarcodeColor)) {
   input
   |> string.trim
   |> string.split("\n")
   |> list.map(string.to_graphemes)
   |> list.map(fn(barcode) { list.map(barcode, BarcodeColor) })
+}
+
+pub fn parse2(input: String) -> List(BarcodeColor) {
+  input
+  |> string.trim
+  |> string.replace("\n", "")
+  |> string.to_graphemes
+  |> fn(barcode) { list.map(barcode, BarcodeColor) }
 }
 
 pub fn minimal_instruction_length(barcode: List(BarcodeColor)) -> Int {
@@ -58,12 +66,15 @@ pub fn partition_barcode(
   |> list.sized_chunk(into: partition)
 }
 
-pub fn pt_1(input: List(List(BarcodeColor))) {
+pub fn pt_1(input: String) {
   input
+  |> parse1
   |> list.map(minimal_instruction_length)
   |> list.fold(0, int.add)
 }
 
-pub fn pt_2(input: List(List(BarcodeColor))) {
-  todo as "part 2 not implemented"
+pub fn pt_2(input: String) {
+  input
+  |> parse2
+  |> minimal_instruction_length
 }
