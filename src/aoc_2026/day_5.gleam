@@ -6,7 +6,6 @@ import gleam/order.{type Order}
 import gleam/regexp.{Match}
 import gleam/result
 import gleam/string
-import gleam/yielder
 
 pub fn parse1(input: String) {
   input
@@ -14,6 +13,7 @@ pub fn parse1(input: String) {
   |> string.replace("[", "")
   |> string.replace("]", "")
   |> string.split(" ")
+  |> list.map(parse_operation)
 }
 
 pub type Operation {
@@ -86,8 +86,28 @@ pub fn bksp(display: String) -> String {
   }
 }
 
+pub fn permutations_up_to_3(items: List(Operation)) -> List(List(Operation)) {
+  [0, 1, 2, 3]
+  |> list.flat_map(fn(n) { sequences_of_length(items, n) })
+}
+
+pub fn sequences_of_length(items: List(a), length: Int) -> List(List(a)) {
+  case length {
+    0 -> [[]]
+    n -> {
+      let subsequences = sequences_of_length(items, n - 1)
+
+      list.flat_map(items, fn(first) {
+        list.map(subsequences, fn(rest) { [first, ..rest] })
+      })
+    }
+  }
+}
+
 pub fn pt_1(input: String) {
-  todo as "part 1 not implemented"
+  input
+  |> parse1
+  |> permutations_up_to_3
 }
 
 pub fn pt_2(input: String) {
