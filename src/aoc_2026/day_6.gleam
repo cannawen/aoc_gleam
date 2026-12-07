@@ -1,3 +1,4 @@
+import gleam/bool
 import gleam/dict.{type Dict}
 import gleam/int
 import gleam/list
@@ -70,27 +71,23 @@ pub fn shortest_path(
   goal: Int,
   visited: List(Int),
 ) {
-  let next_visit = list.first(to_visit) |> result.unwrap(0)
-  case next_visit == goal {
-    True -> visited
-    False ->
-      case list.contains(visited, next_visit) {
-        True -> []
-        False -> {
-          let visited = list.append(visited, [next_visit])
-          let new_destinations =
-            dict.get(graph, next_visit)
-            |> result.unwrap(set.new())
-            |> set.to_list
+  case to_visit {
+    [] -> []
+    [next_visit, ..rest] -> {
+      use <- bool.guard(when: next_visit == goal, return: visited)
+      use <- bool.lazy_guard(
+        when: list.contains(visited, next_visit),
+        return: fn() { shortest_path(graph, rest, goal, visited) },
+      )
 
-          shortest_path(
-            graph,
-            list.append(to_visit, new_destinations),
-            goal,
-            visited,
-          )
-        }
-      }
+      let visited = list.append(visited, [next_visit])
+      let new_destinations =
+        dict.get(graph, next_visit)
+        |> result.unwrap(set.new())
+        |> set.to_list
+
+      shortest_path(graph, list.append(rest, new_destinations), goal, visited)
+    }
   }
 }
 
