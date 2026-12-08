@@ -225,6 +225,18 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
     |> add_to_grid(grid_bottom, #(-1, 0))
 }
 
+pub fn next_corner(graph: Dict(Int, List(Int)), top_left: Int) {
+  let sets =
+    dict.get(graph, top_left)
+    |> result.unwrap([])
+    |> list.map(fn(next) { dict.get(graph, next) |> result.unwrap([]) })
+    |> list.map(set.from_list)
+  set.intersection(
+    list.first(sets) |> result.unwrap(set.new()),
+    list.last(sets) |> result.unwrap(set.new()),
+  )
+}
+
 pub fn add(a: #(Int, Int), b: #(Int, Int)) {
   #(a.0 + b.0, a.1 + b.1)
 }
