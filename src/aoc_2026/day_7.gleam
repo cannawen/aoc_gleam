@@ -9,7 +9,7 @@ import gleam/string
 
 pub type Instruction {
   Coordinate(name: String, x: Int, y: Int)
-  Relative(name: String, ins: String, x: Int, y: Int)
+  Relative(name: String, to: String, x: Int, y: Int)
   Between(name: String, a: String, b: String)
   Unknown
 }
@@ -36,11 +36,11 @@ pub fn parse_coordinate(instr: String) -> Result(Instruction, Nil) {
 
 pub fn parse_relative(instr: String) -> Result(Instruction, Nil) {
   use #(name, rest) <- result.try(string.split_once(instr, " is "))
-  use #(coords, relative) <- result.try(string.split_once(rest, " from "))
+  use #(coords, to) <- result.try(string.split_once(rest, " from "))
   use #(x_str, y_str) <- result.try(string.split_once(coords, ","))
   use x <- result.try(int.parse(x_str))
   use y <- result.try(int.parse(y_str))
-  Ok(Relative(name, relative, x, y))
+  Ok(Relative(name, to, x, y))
 }
 
 pub fn parse(input: String) {
@@ -48,12 +48,20 @@ pub fn parse(input: String) {
   |> string.trim
   |> string.split("\n")
   |> list.map(parse_instruction)
+  |> list.fold(dict.new(), fn(memo, ins) {
+    case ins {
+      Coordinate(name, _, _) -> dict.insert(memo, name, ins)
+      Relative(name, _, _, _) -> dict.insert(memo, name, ins)
+      Between(name, _, _) -> dict.insert(memo, name, ins)
+      _ -> memo
+    }
+  })
 }
 
-pub fn pt_1(input: List(Instruction)) {
+pub fn pt_1(input: Dict(String, Instruction)) {
   input
 }
 
-pub fn pt_2(input: List(Instruction)) {
+pub fn pt_2(input: Dict(String, Instruction)) {
   todo
 }
