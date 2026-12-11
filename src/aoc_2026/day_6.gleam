@@ -181,11 +181,10 @@ pub fn reconstruct_grid(connections: List(List(Int))) {
   let top_right_corner = list.first(remaining_corners) |> result.unwrap(0)
   let bottom_left_corner = list.last(remaining_corners) |> result.unwrap(0)
 
-  let grid0 = dict.new() |> dict.insert(top_left_corner, #(0, 0))
-
   peel(
     connections,
-    grid0,
+    dict.new(),
+    #(0, 0),
     top_left_corner,
     top_right_corner,
     bottom_right_corner,
@@ -196,11 +195,14 @@ pub fn reconstruct_grid(connections: List(List(Int))) {
 pub fn peel(
   connections: List(List(Int)),
   position_map: Dict(Int, #(Int, Int)),
+  layer_offset: #(Int, Int),
   top_left: Int,
   top_right: Int,
   bottom_right: Int,
   bottom_left: Int,
 ) {
+  let position_map = dict.insert(position_map, top_left, layer_offset)
+
   case top_left == bottom_right {
     True -> position_map
     False -> {
@@ -246,6 +248,7 @@ pub fn peel(
       peel(
         filter_lights(connections, middle_n_by_n),
         grid_left,
+        add(layer_offset, #(1, 1)),
         next_corner(graph, top_left),
         next_corner(graph, top_right),
         next_corner(graph, bottom_right),
@@ -265,6 +268,7 @@ pub fn next_corner(graph: Dict(Int, List(Int)), top_left: Int) {
     list.first(sets) |> result.unwrap(set.new()),
     list.last(sets) |> result.unwrap(set.new()),
   )
+  |> set.delete(top_left)
   |> set.to_list
   |> list.first
   |> result.unwrap(0)
@@ -282,7 +286,7 @@ pub fn add_to_grid(
 ) {
   let coord =
     dict.get(grid, list.first(path) |> result.unwrap(0))
-    |> result.unwrap(#(0, 0))
+    |> result.unwrap(#(-1, -1))
 
   list.fold(path, #(coord, grid), fn(memo, node) {
     let #(last_coord, grid) = memo
@@ -328,5 +332,15 @@ pub fn shortest_path(
 
 pub fn pt_2(input: List(List(Int))) {
   reconstruct_grid(input)
-  |> dict.size
+  |> translate_grid
+  // |> dict.size
+}
+
+pub fn translate_grid(grid: Dict(Int, #(Int, Int))) {
+  let one_coord = dict.get(grid, 1)
+  let two_coord = dict.get(grid, 2)
+  let three_coord = dict.get(grid, 3)
+  let target_coord = dict.get(grid, 2026)
+  #(one_coord, two_coord, three_coord, target_coord)
+  // grid
 }
