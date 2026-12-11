@@ -80,6 +80,30 @@ pub fn pt_1(input: Dict(String, Instruction)) {
   get_coord(input, "SHOVEL")
 }
 
+pub fn get_coord_map(
+  instructions: Dict(String, Instruction),
+  target: String,
+) -> Dict(String, Instruction) {
+  case dict.get(instructions, target) {
+    Ok(Coordinate(name, x, y)) -> instructions
+    Ok(Relative(name, to, x, y)) -> {
+      let to_coords = get_coord(instructions, to)
+      instructions
+      |> dict.insert(to, to_coords)
+      |> dict.insert(name, add(to_coords, #(x, y)))
+    }
+    Ok(Between(name, from, to)) -> {
+      let from_coords = get_coord(instructions, from)
+      let to_coords = get_coord(instructions, to)
+      instructions
+      |> dict.insert(from, from_coords)
+      |> dict.insert(to, to_coords)
+      |> dict.insert(name, middle(from_coords, to_coords))
+    }
+    _ -> instructions
+  }
+}
+
 pub fn pt_2(input: Dict(String, Instruction)) {
-  todo
+  get_coord_map(input, "X")
 }
