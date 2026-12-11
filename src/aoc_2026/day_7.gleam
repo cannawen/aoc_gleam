@@ -14,16 +14,10 @@ pub type Instruction {
   Unknown
 }
 
-pub fn parse_instruction(instruction: String) {
-  use <- bool.guard(
-    when: string.contains(instruction, "is between"),
-    return: parse_between(instruction),
-  )
-  use <- bool.guard(
-    when: string.contains(instruction, "is at"),
-    return: parse_coordinate(instruction),
-  )
-  parse_relative(instruction)
+pub fn parse_instruction(instruction: String) -> Instruction {
+  [parse_between, parse_coordinate, parse_relative]
+  |> list.find_map(fn(parser) { parser(instruction) })
+  |> result.unwrap(Unknown)
 }
 
 pub fn parse_between(instr: String) -> Result(Instruction, Nil) {
@@ -32,7 +26,7 @@ pub fn parse_between(instr: String) -> Result(Instruction, Nil) {
   Ok(Between(name, from, to))
 }
 
-pub fn parse_coordinate(instr: String) {
+pub fn parse_coordinate(instr: String) -> Result(Instruction, Nil) {
   use #(name, coords) <- result.try(string.split_once(instr, " is at "))
   use #(x_str, y_str) <- result.try(string.split_once(coords, ","))
   use x <- result.try(int.parse(x_str))
@@ -40,7 +34,7 @@ pub fn parse_coordinate(instr: String) {
   Ok(Coordinate(name, x, y))
 }
 
-pub fn parse_relative(instr: String) {
+pub fn parse_relative(instr: String) -> Result(Instruction, Nil) {
   use #(name, rest) <- result.try(string.split_once(instr, " is "))
   use #(coords, relative) <- result.try(string.split_once(rest, " from "))
   use #(x_str, y_str) <- result.try(string.split_once(coords, ","))
@@ -54,7 +48,6 @@ pub fn parse(input: String) {
   |> string.trim
   |> string.split("\n")
   |> list.map(parse_instruction)
-  |> list.map(fn(ins) { result.unwrap(ins, Unknown) })
 }
 
 pub fn pt_1(input: List(Instruction)) {
