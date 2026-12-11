@@ -145,11 +145,6 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, List(Int)) {
 // }
 
 pub fn reconstruct_grid(connections: List(List(Int))) {
-  let middle_n_by_n = find_connected_lights(connections, 4)
-  peel(connections)
-}
-
-pub fn peel(connections: List(List(Int))) -> Dict(Int, #(Int, Int)) {
   let graph = create_graph(connections)
 
   let corners_4 = find_connected_lights(connections, 2)
@@ -188,7 +183,7 @@ pub fn peel(connections: List(List(Int))) -> Dict(Int, #(Int, Int)) {
 
   let grid0 = dict.new() |> dict.insert(top_left_corner, #(0, 0))
 
-  foo(
+  peel(
     connections,
     grid0,
     top_left_corner,
@@ -198,7 +193,7 @@ pub fn peel(connections: List(List(Int))) -> Dict(Int, #(Int, Int)) {
   )
 }
 
-pub fn foo(
+pub fn peel(
   connections: List(List(Int)),
   position_map: Dict(Int, #(Int, Int)),
   top_left: Int,
@@ -248,7 +243,7 @@ pub fn foo(
         )
         |> add_to_grid(grid_bottom, #(-1, 0))
 
-      foo(
+      peel(
         filter_lights(connections, middle_n_by_n),
         grid_left,
         next_corner(graph, top_left),
@@ -333,4 +328,5 @@ pub fn shortest_path(
 
 pub fn pt_2(input: List(List(Int))) {
   reconstruct_grid(input)
+  |> dict.size
 }
