@@ -126,29 +126,8 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, List(Int)) {
   })
 }
 
-// pub fn filter_graph(
-//   graph: Dict(Int, Set(Int)),
-//   remove: List(Int),
-// ) -> Dict(Int, Set(Int)) {
-//   list.fold(remove, graph, fn(memo, light) {
-//     let connections = dict.get(memo, light) |> result.unwrap(set.new())
-
-//     let new_graph = dict.delete(memo, light)
-
-//     connections
-//     |> set.to_list
-//     |> list.reduce(new_graph, fn(memo, connection_light) {
-//       dict.get(new_graph, connection_light)
-//     })
-
-//   })
-// }
-
 pub fn reconstruct_grid(connections: List(List(Int))) {
-  let graph = create_graph(connections)
-
   let corners_4 = find_connected_lights(connections, 2)
-  let sides_4_n = find_connected_lights(connections, 3)
   let middle_n_by_n = find_connected_lights(connections, 4)
 
   let top_left_corner = list.first(corners_4) |> result.unwrap(0)
@@ -158,7 +137,7 @@ pub fn reconstruct_grid(connections: List(List(Int))) {
     |> result.unwrap([])
     |> list.map(fn(subsequent_corner) {
       shortest_path(
-        graph,
+        create_graph(connections),
         [[top_left_corner]],
         subsequent_corner,
         set.from_list(middle_n_by_n),
