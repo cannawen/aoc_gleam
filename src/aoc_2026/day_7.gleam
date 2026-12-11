@@ -80,6 +80,26 @@ pub fn pt_1(input: Dict(String, Instruction)) {
   get_coord(input, "SHOVEL")
 }
 
+pub fn get_coord_result(
+  instructions: Dict(String, Instruction),
+  target: String,
+) -> Result(#(Int, Int), Nil) {
+  use instruction <- result.try(dict.get(instructions, target))
+  case instruction {
+    Coordinate(_, x, y) -> Ok(#(x, y))
+    Relative(_, to, x, y) -> {
+      use to_coords <- result.try(get_coord_result(instructions, to))
+      Ok(add(to_coords, #(x, y)))
+    }
+    Between(_, from, to) -> {
+      use from_coords <- result.try(get_coord_result(instructions, from))
+      use to_coords <- result.try(get_coord_result(instructions, to))
+      Ok(middle(from_coords, to_coords))
+    }
+    Unknown -> Error(Nil)
+  }
+}
+
 pub fn get_coord_map(
   instructions: Dict(String, Instruction),
   target: String,
@@ -87,18 +107,34 @@ pub fn get_coord_map(
   case dict.get(instructions, target) {
     Ok(Coordinate(name, x, y)) -> instructions
     Ok(Relative(name, to, x, y)) -> {
-      let to_coords = get_coord(instructions, to)
-      instructions
-      |> dict.insert(to, to_coords)
-      |> dict.insert(name, add(to_coords, #(x, y)))
+      case get_coord_result(instructions, to) {
+        Ok(to_coords) -> {
+          let new_coords = add(to_coords, #(x, y))
+
+          get_coord_map(instructions, to)
+          |> dict.insert(to, Coordinate(to, to_coords.0, to_coords.1))
+          |> dict.insert(name, Coordinate(name, new_coords.0, new_coords.1))
+        }
+        _ -> {
+          let new_coords = add(get_coord, #(-x, -y))
+
+          get_coord_map(instructions, to)
+          |> dict.insert(to, Coordinate(to, to_coords.0, to_coords.1))
+          |> dict.insert(name, Coordinate(name, new_coords.0, new_coords.1))
+        }
+      }
     }
     Ok(Between(name, from, to)) -> {
-      let from_coords = get_coord(instructions, from)
-      let to_coords = get_coord(instructions, to)
+      let from_coords = get_coord_result(instructions, from)
+      let to_coords = get_coord_result(instructions, to)
+      let new_coords = middle(from_coords, to_coords)
+
       instructions
-      |> dict.insert(from, from_coords)
-      |> dict.insert(to, to_coords)
-      |> dict.insert(name, middle(from_coords, to_coords))
+      |> get_coord_map(from)
+      |> get_coord_map(to)
+      |> dict.insert(from, Coordinate(from, from_coords.0, from_coords.1))
+      |> dict.insert(to, Coordinate(to, to_coords.0, to_coords.1))
+      |> dict.insert(name, Coordinate(name, new_coords.0, new_coords.1))
     }
     _ -> instructions
   }
