@@ -144,14 +144,14 @@ pub fn create_graph(connections: List(List(Int))) -> Dict(Int, List(Int)) {
 //   })
 // }
 
-pub fn reconstruct_grid(
-  frontiers: List(#(Int, Int, Int)),
-  graph: Dict(Int, Set(Int)),
-) {
-  list.map(frontiers, fn(frontier) { dict.get(graph, frontier.2) })
+pub fn reconstruct_grid(connections: List(List(Int))) {
+  let middle_n_by_n = find_connected_lights(connections, 4)
+  peel(connections)
 }
 
-pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
+pub fn peel(connections: List(List(Int))) -> Dict(Int, #(Int, Int)) {
+  let graph = create_graph(connections)
+
   let corners_4 = find_connected_lights(connections, 2)
   let sides_4_n = find_connected_lights(connections, 3)
   let middle_n_by_n = find_connected_lights(connections, 4)
@@ -188,41 +188,76 @@ pub fn peel(connections: List(List(Int)), graph: Dict(Int, List(Int))) {
 
   let grid0 = dict.new() |> dict.insert(top_left_corner, #(0, 0))
 
-  let grid_top =
-    shortest_path(
-      graph,
-      [[top_left_corner]],
-      top_right_corner,
-      set.from_list(middle_n_by_n),
-    )
-    |> add_to_grid(grid0, #(0, 1))
+  foo(
+    connections,
+    grid0,
+    top_left_corner,
+    top_right_corner,
+    bottom_right_corner,
+    bottom_left_corner,
+  )
+}
 
-  let grid_right =
-    shortest_path(
-      graph,
-      [[top_right_corner]],
-      bottom_right_corner,
-      set.from_list(middle_n_by_n),
-    )
-    |> add_to_grid(grid_top, #(1, 0))
+pub fn foo(
+  connections: List(List(Int)),
+  position_map: Dict(Int, #(Int, Int)),
+  top_left: Int,
+  top_right: Int,
+  bottom_right: Int,
+  bottom_left: Int,
+) {
+  case top_left == bottom_right {
+    True -> position_map
+    False -> {
+      let graph = create_graph(connections)
+      let middle_n_by_n = find_connected_lights(connections, 4)
 
-  let grid_bottom =
-    shortest_path(
-      graph,
-      [[bottom_right_corner]],
-      bottom_left_corner,
-      set.from_list(middle_n_by_n),
-    )
-    |> add_to_grid(grid_right, #(0, -1))
+      let grid_top =
+        shortest_path(
+          graph,
+          [[top_left]],
+          top_right,
+          set.from_list(middle_n_by_n),
+        )
+        |> add_to_grid(position_map, #(0, 1))
 
-  let grid_left =
-    shortest_path(
-      graph,
-      [[bottom_left_corner]],
-      top_left_corner,
-      set.from_list(middle_n_by_n),
-    )
-    |> add_to_grid(grid_bottom, #(-1, 0))
+      let grid_right =
+        shortest_path(
+          graph,
+          [[top_right]],
+          bottom_right,
+          set.from_list(middle_n_by_n),
+        )
+        |> add_to_grid(grid_top, #(1, 0))
+
+      let grid_bottom =
+        shortest_path(
+          graph,
+          [[bottom_right]],
+          bottom_left,
+          set.from_list(middle_n_by_n),
+        )
+        |> add_to_grid(grid_right, #(0, -1))
+
+      let grid_left =
+        shortest_path(
+          graph,
+          [[bottom_left]],
+          top_left,
+          set.from_list(middle_n_by_n),
+        )
+        |> add_to_grid(grid_bottom, #(-1, 0))
+
+      foo(
+        filter_lights(connections, middle_n_by_n),
+        grid_left,
+        next_corner(graph, top_left),
+        next_corner(graph, top_right),
+        next_corner(graph, bottom_right),
+        next_corner(graph, bottom_left),
+      )
+    }
+  }
 }
 
 pub fn next_corner(graph: Dict(Int, List(Int)), top_left: Int) {
@@ -235,6 +270,9 @@ pub fn next_corner(graph: Dict(Int, List(Int)), top_left: Int) {
     list.first(sets) |> result.unwrap(set.new()),
     list.last(sets) |> result.unwrap(set.new()),
   )
+  |> set.to_list
+  |> list.first
+  |> result.unwrap(0)
 }
 
 pub fn add(a: #(Int, Int), b: #(Int, Int)) {
@@ -294,10 +332,5 @@ pub fn shortest_path(
 }
 
 pub fn pt_2(input: List(List(Int))) {
-  let graph = create_graph(input)
-
-  let layers = find_layer(input, pt_1(input), 0)
-  // [#(0, 0, pt_1(input))]
-  // |> reconstruct_grid(graph)
-  peel(input, graph)
+  reconstruct_grid(input)
 }
