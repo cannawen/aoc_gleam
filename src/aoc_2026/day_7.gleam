@@ -66,23 +66,13 @@ pub fn middle(a: #(Int, Int), b: #(Int, Int)) {
   #({ a.0 + b.0 } / 2, { a.1 + b.1 } / 2)
 }
 
-pub fn get_coord(
-  instructions: Dict(String, Instruction),
-  target: String,
-) -> Result(#(Int, Int), Nil) {
-  use instruction <- result.try(dict.get(instructions, target))
-  case instruction {
-    Coordinate(_, x, y) -> Ok(#(x, y))
-    Relative(_, to, x, y) -> {
-      use to_coords <- result.try(get_coord(instructions, to))
-      Ok(add(to_coords, #(x, y)))
-    }
-    Between(_, from, to) -> {
-      use from_coords <- result.try(get_coord(instructions, from))
-      use to_coords <- result.try(get_coord(instructions, to))
-      Ok(middle(from_coords, to_coords))
-    }
-    Unknown -> Error(Nil)
+pub fn get_coord(instructions: Dict(String, Instruction), target: String) {
+  case dict.get(instructions, target) {
+    Ok(Coordinate(_, x, y)) -> #(x, y)
+    Ok(Relative(_, to, x, y)) -> add(get_coord(instructions, to), #(x, y))
+    Ok(Between(_, from, to)) ->
+      middle(get_coord(instructions, from), get_coord(instructions, to))
+    _ -> #(-1, -1)
   }
 }
 
@@ -91,5 +81,5 @@ pub fn pt_1(input: Dict(String, Instruction)) {
 }
 
 pub fn pt_2(input: Dict(String, Instruction)) {
-  get_coord(input, "X")
+  todo
 }
